@@ -1,6 +1,10 @@
 # DocBox – PDF All in One
 
+[![Tests](https://github.com/pavankalyanpayyavula-codes/docbox/actions/workflows/flutter-test.yml/badge.svg)](https://github.com/pavankalyanpayyavula-codes/docbox/actions/workflows/flutter-test.yml)
+
 A simple Android PDF app built with Flutter. Your files are processed on the phone and never uploaded.
+
+**Status:** getting ready for Google Play. The signed release bundle is built, and the Play Console account is waiting for identity verification. Next comes a 14-day closed test. See [`store/LAUNCH.md`](store/LAUNCH.md).
 
 | Tool | What it does |
 |---|---|
@@ -14,8 +18,27 @@ A simple Android PDF app built with Flutter. Your files are processed on the pho
 | Watermark | Diagonal text and "1 / 10" page numbers |
 | My files | Everything saved in Documents/DocBox: open, share, print, rename, delete |
 
-Free, with AdMob ads (a banner, plus a full-screen ad at most once a minute).
-App ID: `com.pavankalyan.docbox`.
+Free, with AdMob ads (a banner, plus a full-screen ad at most once a minute). Users in the EU and UK get Google's consent form, and can change their choice later from **⋮ → Privacy settings**.
+
+- **App ID:** `com.pavankalyan.docbox`
+- **Launch screen:** DocBox green with the app icon and the "DocBox" name. Android 12+ shows the name at the bottom of the screen; older versions show it right under the icon.
+- **Works on:** Android 7.0 (API 24) and newer. Tested on a Pixel 9.
+
+## Tests
+
+97 automatic tests run on every commit (pre-commit check) and on every push (GitHub Actions):
+
+| File | What it checks |
+|---|---|
+| `test/pdf_tools_test.dart` | Merge, Split, Lock, Unlock (right/wrong password), Watermark, page numbers, Sign, broken files |
+| `test/tool_screens_test.dart` | Lock, Unlock, Watermark and Compress screens end to end: password errors, saving, sharing |
+| `test/home_and_files_test.dart` | Privacy settings menu, and My files: list, rename, taken names, delete |
+| `test/widgets_test.dart` | Home tiles, Photos to PDF, the "Name your PDF" dialog, small phones, large text |
+| `test/my_files_test.dart` | Saving to Documents/DocBox and inside the app |
+| `test/edit_image_test.dart`, `test/utils_test.dart` | Photo filters, rotate, page ranges, file names, sizes |
+| `integration_test/app_test.dart` | On a real phone: every tool opens, and test ads load |
+
+Things that need a person (camera, scanner, file pickers, share sheet, ads) are in the manual checklist in [`TESTING.md`](TESTING.md).
 
 ## Scripts
 
