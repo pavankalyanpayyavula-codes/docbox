@@ -1,0 +1,35 @@
+#!/bin/sh
+# Runs before every "git commit". Blocks the commit if:
+#   - a signing secret (key.properties, .jks, .keystore) is staged, or
+#   - the code check or the tests fail.
+# Install once with: .\scripts\install-hooks.ps1
+# Emergency skip (not recommended): git commit --no-verify
+
+secrets=$(git diff --cached --name-only | grep -iE '(^|/)(key\.properties|local\.properties)$|\.(jks|keystore)$')
+if [ -n "$secrets" ]; then
+  echo "pre-commit: STOPPED. Never commit signing secrets:"
+  echo "$secrets"
+  exit 1
+fi
+
+# Only Dart/Flutter changes need the tests.
+if ! git diff --cached --name-only | grep -qE '\.dart$|^pubspec\.(yaml|lock)$|^test/|^integration_test/'; then
+  exit 0
+fi
+
+if command -v flutter >/dev/null 2>&1; then
+  FLUTTER=flutter
+elif [ -x /d/flutter/bin/flutter ]; then
+  FLUTTER=/d/flutter/bin/flutter
+else
+  echo "pre-commit: Flutter not found, skipping tests."
+  exit 0
+fi
+
+echo "pre-commit: checking code..."
+$FLUTTER analyze --no-fatal-infos || { echo "pre-commit: STOPPED. Fix the problems above."; exit 1; }
+
+echo "pre-commit: running tests (about a minute)..."
+$FLUTTER test || { echo "pre-commit: STOPPED. A test failed."; exit 1; }
+
+echo "pre-commit: all good."

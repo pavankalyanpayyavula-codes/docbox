@@ -198,13 +198,16 @@ class _SplitScreenState extends State<SplitScreen> {
 // ================= LOCK (password) =================
 
 class LockScreen extends StatefulWidget {
-  const LockScreen({super.key});
+  const LockScreen({super.key, this.initialFile});
+
+  /// Starts with this PDF already chosen (used by tests).
+  final PickedPdf? initialFile;
   @override
   State<LockScreen> createState() => _LockScreenState();
 }
 
 class _LockScreenState extends State<LockScreen> {
-  PickedPdf? _file;
+  late PickedPdf? _file = widget.initialFile;
   bool _busy = false;
   bool _show = false;
   final _pw1 = TextEditingController();
@@ -291,13 +294,16 @@ class _LockScreenState extends State<LockScreen> {
 // ================= UNLOCK (remove password) =================
 
 class UnlockScreen extends StatefulWidget {
-  const UnlockScreen({super.key});
+  const UnlockScreen({super.key, this.initialFile});
+
+  /// Starts with this PDF already chosen (used by tests).
+  final PickedPdf? initialFile;
   @override
   State<UnlockScreen> createState() => _UnlockScreenState();
 }
 
 class _UnlockScreenState extends State<UnlockScreen> {
-  PickedPdf? _file;
+  late PickedPdf? _file = widget.initialFile;
   bool _busy = false;
   bool _show = false;
   final _pw = TextEditingController();
@@ -404,13 +410,16 @@ class _UnlockScreenState extends State<UnlockScreen> {
 // ================= COMPRESS =================
 
 class CompressScreen extends StatefulWidget {
-  const CompressScreen({super.key});
+  const CompressScreen({super.key, this.initialFile});
+
+  /// Starts with this PDF already chosen (used by tests).
+  final PickedPdf? initialFile;
   @override
   State<CompressScreen> createState() => _CompressScreenState();
 }
 
 class _CompressScreenState extends State<CompressScreen> {
-  PickedPdf? _file;
+  late PickedPdf? _file = widget.initialFile;
   CompressLevel _level = CompressLevel.medium;
   bool _busy = false;
   int _done = 0;
@@ -533,13 +542,16 @@ class _FileCard extends StatelessWidget {
 // ================= WATERMARK & PAGE NUMBERS =================
 
 class StampScreen extends StatefulWidget {
-  const StampScreen({super.key});
+  const StampScreen({super.key, this.initialFile});
+
+  /// Starts with this PDF already chosen (used by tests).
+  final PickedPdf? initialFile;
   @override
   State<StampScreen> createState() => _StampScreenState();
 }
 
 class _StampScreenState extends State<StampScreen> {
-  PickedPdf? _file;
+  late PickedPdf? _file = widget.initialFile;
   final _text = TextEditingController(text: 'COPY');
   bool _watermark = true;
   bool _numbers = true;
