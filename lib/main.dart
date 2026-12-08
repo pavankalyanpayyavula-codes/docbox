@@ -8,6 +8,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:google_mlkit_document_scanner/google_mlkit_document_scanner.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'ads.dart';
 import 'common.dart';
@@ -15,6 +16,13 @@ import 'images_to_pdf.dart';
 import 'my_files.dart';
 import 'sign.dart';
 import 'tool_screens.dart';
+
+/// Shown in the store listing and required by Google Play inside the app.
+const privacyPolicyUrl = 'https://pavankalyan24.vercel.app/docbox/privacy.html';
+
+/// Opens the privacy policy in the phone's browser.
+Future<void> openPrivacyPolicy() =>
+    launchUrl(Uri.parse(privacyPolicyUrl), mode: LaunchMode.externalApplication);
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -108,13 +116,15 @@ class HomeScreen extends StatelessWidget {
           ),
           ValueListenableBuilder<bool>(
             valueListenable: Ads.instance.privacyOptionsRequired,
-            builder: (context, required, _) => required
-                ? PopupMenuButton<void>(
-                    itemBuilder: (_) => [
-                      PopupMenuItem(onTap: Ads.instance.showPrivacyOptions, child: const Text('Privacy settings')),
-                    ],
-                  )
-                : const SizedBox(width: 8),
+            builder: (context, required, _) => PopupMenuButton<void>(
+              tooltip: 'More',
+              itemBuilder: (_) => [
+                PopupMenuItem(onTap: openPrivacyPolicy, child: const Text('Privacy policy')),
+                // Only for users (EU/UK) who must be able to change ad consent.
+                if (required)
+                  PopupMenuItem(onTap: Ads.instance.showPrivacyOptions, child: const Text('Privacy settings')),
+              ],
+            ),
           ),
         ],
       ),

@@ -5,6 +5,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pdf_maker/ads.dart';
 import 'package:pdf_maker/main.dart';
@@ -22,32 +23,61 @@ Widget app(Widget home) => MaterialApp(home: home);
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  group('Privacy settings menu (EU/UK ad consent)', () {
+  group('⋮ menu: Privacy policy and Privacy settings', () {
     tearDown(() => Ads.instance.privacyOptionsRequired.value = false);
 
-    testWidgets('hidden when consent options are not required', (tester) async {
+    Future<void> openMenu(WidgetTester tester) async {
+      await tester.tap(find.byTooltip('More'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('Privacy policy is always there; Privacy settings only when required', (tester) async {
       usePhoneSize(tester);
       Ads.instance.privacyOptionsRequired.value = false;
       await tester.pumpWidget(app(const HomeScreen()));
-      expect(find.byType(PopupMenuButton<void>), findsNothing);
+      await openMenu(tester);
+      expect(find.text('Privacy policy'), findsOneWidget);
+      expect(find.text('Privacy settings'), findsNothing);
     });
 
-    testWidgets('shown in the ⋮ menu when required', (tester) async {
+    testWidgets('Privacy settings shown when consent options are required', (tester) async {
       usePhoneSize(tester);
       Ads.instance.privacyOptionsRequired.value = true;
       await tester.pumpWidget(app(const HomeScreen()));
-      await tester.tap(find.byType(PopupMenuButton<void>));
-      await tester.pumpAndSettle();
+      await openMenu(tester);
+      expect(find.text('Privacy policy'), findsOneWidget);
       expect(find.text('Privacy settings'), findsOneWidget);
     });
 
-    testWidgets('appears as soon as the requirement becomes known', (tester) async {
+    testWidgets('Privacy settings appears as soon as the requirement becomes known', (tester) async {
       usePhoneSize(tester);
       await tester.pumpWidget(app(const HomeScreen()));
-      expect(find.byType(PopupMenuButton<void>), findsNothing);
       Ads.instance.privacyOptionsRequired.value = true;
       await tester.pump();
-      expect(find.byType(PopupMenuButton<void>), findsOneWidget);
+      await openMenu(tester);
+      expect(find.text('Privacy settings'), findsOneWidget);
+    });
+
+    testWidgets('Privacy policy opens the published policy page', (tester) async {
+      usePhoneSize(tester);
+      // The browser is a phone feature: record which address would open.
+      final opened = <String>[];
+      final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      for (final name in ['plugins.flutter.io/url_launcher', 'plugins.flutter.io/url_launcher_android']) {
+        messenger.setMockMethodCallHandler(MethodChannel(name), (call) async {
+          if (call.method.toLowerCase().contains('launch') || call.method.contains('openUrl')) {
+            opened.add('${(call.arguments as Map)['url']}');
+          }
+          return true;
+        });
+        addTearDown(() => messenger.setMockMethodCallHandler(MethodChannel(name), null));
+      }
+      await tester.pumpWidget(app(const HomeScreen()));
+      await openMenu(tester);
+      await tester.tap(find.text('Privacy policy'));
+      await tester.pumpAndSettle();
+      expect(opened, [privacyPolicyUrl]);
+      expect(privacyPolicyUrl, 'https://pavankalyan24.vercel.app/docbox/privacy.html');
     });
   });
 
