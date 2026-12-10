@@ -54,6 +54,8 @@ android {
             // otherwise the debug key (fine for testing, rejected by Play).
             signingConfig = if (keystorePropertiesFile.exists())
                 signingConfigs.getByName("release") else signingConfigs.getByName("debug")
+            // Keep classes that libraries create by reflection (see proguard-rules.pro).
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
 }
