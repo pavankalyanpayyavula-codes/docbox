@@ -8,3 +8,12 @@
 -keep class * extends androidx.room.RoomDatabase { <init>(); }
 -keep class androidx.work.impl.WorkDatabase_Impl { *; }
 -keep class androidx.work.impl.** { *; }
+
+# ML Kit Document Scanner ("Scan document") looks up its internal parts by
+# class at run time. R8 removed/merged them, so tapping Scan failed with a
+# NullPointerException inside mlkit_vision_document_scanner. Keep ML Kit whole
+# (it is small).
+-keep class com.google.mlkit.** { *; }
+-keep class com.google.android.gms.internal.mlkit_vision_document_scanner.** { *; }
+-keep class com.google.android.gms.internal.mlkit_common.** { *; }
+-keep class * implements com.google.firebase.components.ComponentRegistrar { *; }
